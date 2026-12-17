@@ -94,7 +94,7 @@
 | 🐧 | **Systèmes Linux** | Debian et **Rocky Linux** en ligne de commande · SSH par clés · utilisateurs, groupes, permissions, SGID, **sudo ciblé** · **systemd** (services, timers) et **journalctl** · paquets `apt`/`dnf` et compilation depuis les sources · Apache, LAMP, GLPI · **Samba** (partages et contrôleur AD) · proxy **Squid** · `firewalld` · cron · intégration à un domaine AD (**realmd · sssd · Kerberos**) · **chrony** |
 | 🧩 | **Virtualisation** | **Proxmox VE** (hyperviseur de type 1, bridges `vmbr`, virtualisation imbriquée, **cluster** Corosync et quorum, **migration à chaud**, LVM-thin et ZFS) · **VMware ESXi** (datastore VMFS, provisionnement fin, vSwitch et groupes de ports, VMkernel, instantanés, comptes et permissions) · **vCenter** : vMotion, HA, DRS, modèles · datastore **NFS** partagé · **KVM / QEMU / libvirt** · Hyper-V · UEFI Secure Boot |
 | 🐳 | **Conteneurs & services** | **Docker** et Docker Compose (~25 conteneurs) · reverse proxy **Traefik** · un nom par service, HTTPS partout · DNS filtré **AdGuard Home** · domaine interne `home.arpa` |
-| ⚙️ | **Automatisation** | **PowerShell** (provisioning AD depuis CSV) · Bash · tâches systemd et cron · workflows **n8n** · Git |
+| ⚙️ | **Scripting, automatisation & IaC** | **Bash** · **PowerShell** · **Python** : scripts paramétrés, relançables, journalisés, vérifiés par `shellcheck` et PSScriptAnalyzer · cron et tâches planifiées · **Git** (secrets hors dépôt) · **Terraform** (provider Proxmox, conteneurs LXC, boucle `count`, plan relu avant apply) · **Ansible** (inventaire par groupes, templates **Jinja**, handlers, idempotence) · IA encadrée : vérifier dans la doc avant de croire · provisioning AD depuis CSV · workflows **n8n** |
 | 🔐 | **Sécurité** | Segmentation par zones et **matrice des flux** (refus par défaut) · durcissement des switchs (ports inutilisés désactivés, VLAN natif remplacé) · pare-feu **OPNsense** (règles, NAT, cloisonnement de réseaux) · **iptables** (NAT, DNAT, persistance) · VPN **WireGuard** · bonnes pratiques et hygiène informatique · moindre privilège · séparation lab / production · accès distant **VPN uniquement**, 0 port web ouvert · authentification centralisée **Authentik** (SSO) · **CrowdSec** · PKI interne **step-ca** · coffre-fort **Vaultwarden** · SIEM **Wazuh** · scan de vulnérabilités **Greenbone** |
 | 📈 | **Supervision** | **Prometheus → Grafana** · **Loki** + syslog (journaux centralisés) · **Zabbix** (SNMP réseau) · **Uptime Kuma** · alertes **ntfy** · inventaire **NetBox** |
 | 💾 | **Stockage, sauvegarde & continuité** | RAID 0/1/5/10 · DAS, NAS, SAN · **TrueNAS Scale** (pool **ZFS RAIDZ1**, datasets, partages **SMB** et **NFS**, jonction AD, snapshots et clones) · **Veeam Backup & Replication** (dépôt NFS, jobs partage / poste / VM Hyper-V, rétention) · **Proxmox Backup Server** · sauvegardes complète, incrémentielle, différentielle · stratégie **3-2-1** · **RPO / RTO / SLA** · NAS en SHR-1 · instantanés **immuables** répliqués sur un second site · copie hors site **chiffrée côté client** · tests de restauration · onduleur supervisé (**NUT**) |
@@ -170,9 +170,13 @@
 <img src="https://img.shields.io/badge/ITIL-bonnes_pratiques-6f42c1?style=flat-square" alt="ITIL">
 <img src="https://img.shields.io/badge/GLPI-ticketing-f0883e?style=flat-square" alt="GLPI">
 
-**Scripting & outils**<br>
+**Scripting, IaC & outils**<br>
 <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square" alt="PowerShell">
 <img src="https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white" alt="Bash">
+<img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/Terraform-844FBA?style=flat-square&logo=terraform&logoColor=white" alt="Terraform">
+<img src="https://img.shields.io/badge/Ansible-EE0000?style=flat-square&logo=ansible&logoColor=white" alt="Ansible">
+<img src="https://img.shields.io/badge/Jinja-templates-30363d?style=flat-square&logo=jinja&logoColor=white" alt="Jinja">
 <img src="https://img.shields.io/badge/n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white" alt="n8n">
 <img src="https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white" alt="Git">
 <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub">
@@ -331,6 +335,29 @@ Des mises en situation d'entreprise réalisées pendant la formation, sur serveu
 | ♻️ | **Restaurer, pour de vrai** | **Proxmox Backup Server** pour les VM · restaurations Veeam testées : fichier du NAS, poste, VM | Une sauvegarde ne vaut que par sa restauration |
 
 > **Réflexes retenus** · aucun système n'est sécurisé à 100 % · un instantané n'est pas une sauvegarde : il tombe avec la machine · 3 copies, 2 supports, 1 hors site · sauvegarder c'est bien, tester la restauration c'est mieux
+
+---
+
+## `$ ls ~/saisons/08-scripting-iac` · Scripting & IaC
+
+**L'IA écrit du code en 4 secondes. Savoir si c'est le bon, c'est mon métier.** Une saison d'automatisation en trois niveaux qui s'empilent : le **script** (je décris les étapes, la machine exécute), l'**IA** (je décris l'intention, elle propose, je reste responsable) et l'**Infrastructure as Code** (je décris l'état voulu, l'outil s'en charge).
+
+<p align="center">
+  <img src="./assets/scripting-iac-s8.svg" alt="Saison 8 Scripting et IaC : six chapitres rejoués dans un terminal, de la relecture d'un script écrit par une IA au répartiteur nginx déployé avec Terraform et Ansible" width="100%">
+</p>
+
+| | Chapitre | Ce que j'ai mis en œuvre | Ce que ça prouve |
+|:-:|---|---|---|
+| 🤖 | **L'IA écrit, je relis** | Script de purge de logs généré par une IA, relu ligne à ligne · argument oublié = `find` qui part de `/` · argument rendu obligatoire, test sur VM jetable | Du code plausible n'est pas du code correct |
+| 🔎 | **Vérifier avant de croire** | Une cmdlet proposée par l'IA qui n'existe pas, démasquée par `Get-Command` · paramètres vérifiés avec `Get-Help` et `man` | La documentation officielle fait foi, pas l'assurance de l'IA |
+| 🧨 | **Le script que personne n'ose toucher** | Reprise d'un script PowerShell en place depuis des années : lecture à froid, test en bac à sable, correction par un diff de quelques lignes (`[Parameter(Mandatory)]`) | Corriger sans réécrire, ni casser la production |
+| ⏱️ | **Des scripts qui tournent seuls** | **Bash** (purge des logs, cron) · **PowerShell** (inventaire du parc, CSV horodaté, tâche planifiée, `try`/`catch`) · **Python** (rapport de fin de support via une API) · `shellcheck`, PSScriptAnalyzer · historique **Git** | Paramétré, relançable, journalisé et versionné |
+| 🏗️ | **Terraform : décrire l'état voulu** | Provider Proxmox et jeton d'API · 3 conteneurs LXC avec une boucle `count` · adresses calculées par `cidrhost` · `plan` relu avant chaque `apply` · aucun `tfvars` ni `tfstate` dans Git | Passer de 2 à 3 serveurs web tient dans un chiffre |
+| 🔁 | **Ansible : configurer sans se répéter** | Inventaire en groupes `[proxy]` et `[web]` · socle commun · répartiteur **nginx** dont la configuration est générée par un template **Jinja** · handlers · second passage à `changed=0` | Zéro ligne de configuration nginx écrite à la main |
+
+**🏁 Atelier : « le site tient la charge ».** Un répartiteur nginx devant deux serveurs web, entièrement décrit en code : Terraform crée les conteneurs, Ansible les configure, le `curl` en boucle fait défiler `srv-web-01`, `srv-web-02`. Puis le test décisif : `destroy`, `apply`, playbook, et l'infrastructure renaît à l'identique depuis le dépôt. Nombre de clics dans l'interface Proxmox : zéro.
+
+> **Mes 5 règles avec l'IA** · elle écrit du code plausible, pas du code correct · je ne relis que ce que je comprends · la responsabilité reste à moi · on teste toujours sur une VM jetable · un script non testé est un incident en attente
 
 ---
 
